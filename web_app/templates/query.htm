@@ -1,0 +1,213 @@
+{% extends "base.html" %}
+
+{% block title %}SQL Query - Simple RDBMS{% endblock %}
+
+{% block content %}
+<h1>SQL Query Interface</h1>
+
+<div class="query-container">
+    <div class="query-sidebar">
+        <h3>Tables</h3>
+        <div class="table-list">
+            {% if tables_info %}
+                {% for table_name, info in tables_info.items() %}
+                <div class="table-item" onclick="insertTableName('{{ table_name }}')">
+                    <strong>{{ table_name }}</strong>
+                    <span>{{ info.row_count }} rows</span>
+                </div>
+                {% endfor %}
+            {% else %}
+                <p class="no-tables">No tables found</p>
+            {% endif %}
+        </div>
+        
+        <h3>SQL Reference</h3>
+        <div class="sql-reference">
+            <h4>Data Types</h4>
+            <ul>
+                <li>INTEGER</li>
+                <li>FLOAT</li>
+                <li>STRING</li>
+                <li>TEXT</li>
+                <li>BOOLEAN</li>
+                <li>DATETIME</li>
+            </ul>
+            
+            <h4>Examples</h4>
+            <pre class="small">SELECT * FROM users;</pre>
+            <pre class="small">INSERT INTO users VALUES (1, 'John');</pre>
+        </div>
+    </div>
+    
+    <div class="query-main">
+        <form id="sql-form">
+            <div class="form-group">
+                <label for="sql-input">SQL Statement:</label>
+                <textarea id="sql-input" name="sql" placeholder="Enter SQL statement (end with semicolon)..." rows="6"></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary">
+                <i class="fas fa-play"></i> Execute
+            </button>
+            <button type="button" class="btn btn-outline" onclick="clearQuery()">
+                <i class="fas fa-eraser"></i> Clear
+            </button>
+        </form>
+        
+        <div id="result-container" class="result-container">
+            <!-- Results will be displayed here -->
+        </div>
+    </div>
+</div>
+
+<div class="query-examples">
+    <h3>Example Queries</h3>
+    <div class="examples-grid">
+        <div class="example">
+            <h4>CREATE TABLE</h4>
+            <pre><code>CREATE TABLE products (
+    id INTEGER PRIMARY KEY,
+    name STRING NOT NULL,
+    price FLOAT,
+    in_stock BOOLEAN DEFAULT true
+);</code></pre>
+            <button class="btn btn-small" onclick="loadExample(this)">Try it</button>
+        </div>
+        
+        <div class="example">
+            <h4>INSERT</h4>
+            <pre><code>INSERT INTO products VALUES 
+    (1, 'Laptop', 999.99, true),
+    (2, 'Mouse', 29.99, true),
+    (3, 'Keyboard', 79.99, false);</code></pre>
+            <button class="btn btn-small" onclick="loadExample(this)">Try it</button>
+        </div>
+        
+        <div class="example">
+            <h4>SELECT with WHERE</h4>
+            <pre><code>SELECT * FROM products 
+WHERE price > 50 AND in_stock = true
+ORDER BY price DESC;</code></pre>
+            <button class="btn btn-small" onclick="loadExample(this)">Try it</button>
+        </div>
+        
+        <div class="example">
+            <h4>UPDATE</h4>
+            <pre><code>UPDATE products 
+SET price = price * 0.9 
+WHERE in_stock = true;</code></pre>
+            <button class="btn btn-small" onclick="loadExample(this)">Try it</button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function insertTableName(tableName) {
+    const textarea = document.getElementById('sql-input');
+    const current = textarea.value;
+    const cursorPos = textarea.selectionStart;
+    const newText = current.substring(0, cursorPos) + tableName + current.substring(cursorPos);
+    textarea.value = newText;
+    textarea.focus();
+    textarea.setSelectionRange(cursorPos + tableName.length, cursorPos + tableName.length);
+}
+
+function loadExample(button) {
+    const exampleCode = button.previousElementSibling.textContent;
+    document.getElementById('sql-input').value = exampleCode.trim();
+}
+
+function clearQuery() {
+    document.getElementById('sql-input').value = '';
+    document.getElementById('result-container').innerHTML = '';
+}
+
+document.getElementById('sql-form').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const sqlInput = document.getElementById('sql-input').value.trim();
+    if (!sqlInput) {
+        alert('Please enter a SQL statement');
+        return;
+    }
+    
+    const resultContainer = document.getElementById('result-container');
+    resultContainer.innerHTML = '<div class="loading">Executing query...</div>';
+    
+    fetch('/query', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+        },
+        body: new URLSearchParams({
+            'sql': sqlInput
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            if (data.type === 'query') {
+                // Display query results as table
+                if (data.data.length === 0) {
+                    resultContainer.innerHTML = '<div class="result-empty">Empty result set</div>';
+                    return;
+                }
+                
+                let html = '<div class="result-success">';
+                html += `<div class="result-header">${data.count} row(s) returned</div>`;
+                html += '<div class="table-container"><table class="result-table">';
+                
+                // Header
+                html += '<thead><tr>';
+                for (const key in data.data[0]) {
+                    html += `<th>${key}</th>`;
+                }
+                html += '</tr></thead>';
+                
+                // Rows
+                html += '<tbody>';
+                data.data.forEach(row => {
+                    html += '<tr>';
+                    for (const key in row) {
+                        const value = row[key];
+                        if (value === null) {
+                            html += '<td><span class="null-value">NULL</span></td>';
+                        } else {
+                            html += `<td>${value}</td>`;
+                        }
+                    }
+                    html += '</tr>';
+                });
+                html += '</tbody></table></div></div>';
+                
+                resultContainer.innerHTML = html;
+            } else {
+                // Display command result
+                resultContainer.innerHTML = `
+                    <div class="result-success">
+                        <div class="result-header">Command executed successfully</div>
+                        <div class="result-message">${data.message}</div>
+                    </div>
+                `;
+            }
+        } else {
+            resultContainer.innerHTML = `
+                <div class="result-error">
+                    <div class="result-header">Error</div>
+                    <div class="error-message">${data.error}</div>
+                </div>
+            `;
+        }
+    })
+    .catch(error => {
+        resultContainer.innerHTML = `
+            <div class="result-error">
+                <div class="result-header">Network Error</div>
+                <div class="error-message">${error}</div>
+            </div>
+        `;
+    });
+});
+</script>
+{% endblock %}

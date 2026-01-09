@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simple RDBMS</title>
+    <link rel="stylesheet" href="static/style.css">
+</head>
+<body>
+    <div class="container">
+        <div class="navbar">
+            <h1>Simple RDBMS</h1>
+            <div class="nav-links">
+                <a href="/">Home</a>
+                <a href="/tables">Tables</a>
+                <a href="/query">SQL Query</a>
+            </div>
+        </div>
+        
+        <h2>Simple Relational Database Management System</h2>
+        <p>A lightweight RDBMS with SQL support, written in Python.</p>
+        
+        <div class="code-block">
+            <h3>Quick Start</h3>
+            <pre><code>-- Create a table
+CREATE TABLE users (
+    id INTEGER PRIMARY KEY,
+    name STRING NOT NULL,
+    email STRING UNIQUE
+);
+
+-- Insert data
+INSERT INTO users VALUES (1, 'Alice', 'alice@example.com');
+
+-- Query data
+SELECT * FROM users;</code></pre>
+        </div>
+        
+        <div class="features">
+            <h3>Features:</h3>
+            <ul>
+                <li>SQL-like syntax support</li>
+                <li>CREATE, SELECT, INSERT, UPDATE, DELETE operations</li>
+                <li>Basic JOIN operations</li>
+                <li>File-based storage</li>
+                <li>Interactive web interface</li>
+            </ul>
+        </div>
+        
+        <p>
+            <a href="/query" class="btn">Try SQL Query</a>
+            <a href="/tables" class="btn">View Tables</a>
+        </p>
+    </div>
+</body>
+</html>

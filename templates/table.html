@@ -1,0 +1,58 @@
+<!-- templates/table.html -->
+<!DOCTYPE html>
+<html>
+<head>
+    <title>{{ table_name }} - Simple RDBMS</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 40px; }
+        .container { max-width: 1200px; margin: 0 auto; }
+        .header { background: #2196F3; color: white; padding: 20px; border-radius: 5px; }
+        .nav { margin: 20px 0; }
+        .nav a { margin-right: 15px; text-decoration: none; color: #0066cc; }
+        table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+        th { background-color: #f2f2f2; }
+        tr:nth-child(even) { background-color: #f9f9f9; }
+        .btn { padding: 10px 20px; background: #4CAF50; color: white; border: none; border-radius: 4px; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Table: {{ table_name }}</h1>
+            <a href="/" style="color: white;">← Back to Home</a>
+        </div>
+        
+        <div class="nav">
+            <a href="/">Home</a>
+            <a href="/query">SQL Query</a>
+        </div>
+        
+        {% if data %}
+            <table>
+                <thead>
+                    <tr>
+                        {% for column in columns %}
+                            <th>{{ column }}</th>
+                        {% endfor %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in data %}
+                        <tr>
+                            {% for column in columns %}
+                                <td>{{ row[column] }}</td>
+                            {% endfor %}
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            <p>Total rows: {{ data|length }}</p>
+        {% else %}
+            <div class="card">
+                <p>No data in this table.</p>
+            </div>
+        {% endif %}
+    </div>
+</body>
+</html>

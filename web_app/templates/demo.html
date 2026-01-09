@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+
+{% block title %}Demo - Simple RDBMS{% endblock %}
+
+{% block content %}
+<h1>RDBMS Demo</h1>
+
+<div class="demo-section">
+    <h2>CRUD Operations Demo</h2>
+    <p>Try out the REST API endpoints for CRUD operations:</p>
+    
+    <div class="api-demo">
+        <h3>Users API</h3>
+        
+        <div class="api-endpoint">
+            <h4>GET /api/users</h4>
+            <p>Get all users</p>
+            <button class="btn btn-small" onclick="testApi('GET', '/api/users')">Test</button>
+        </div>
+        
+        <div class="api-endpoint">
+            <h4>POST /api/users</h4>
+            <p>Create a new user</p>
+            <pre><code>{
+    "username": "testuser",
+    "email": "test@example.com",
+    "age": 25
+}</code></pre>
+            <button class="btn btn-small" onclick="testApi('POST', '/api/users', {
+                username: 'testuser' + Math.floor(Math.random() * 1000),
+                email: 'test' + Math.floor(Math.random() * 1000) + '@example.com',
+                age: Math.floor(Math.random() * 50) + 20
+            })">Test</button>
+        </div>
+        
+        <div class="api-endpoint">
+            <h4>PUT /api/users?id=1</h4>
+            <p>Update a user</p>
+            <pre><code>{
+    "age": 30
+}</code></pre>
+            <button class="btn btn-small" onclick="testApi('PUT', '/api/users?id=1', {age: 30})">Test</button>
+        </div>
+        
+        <div class="api-endpoint">
+            <h4>DELETE /api/users?id=1</h4>
+            <p>Delete a user</p>
+            <button class="btn btn-small" onclick="testApi('DELETE', '/api/users?id=1')">Test</button>
+        </div>
+    </div>
+    
+    <div class="api-result" id="api-result">
+        <!-- API results will appear here -->
+    </div>
+</div>
+
+<div class="demo-section">
+    <h2>Sample SQL Queries</h2>
+    <p>Try these sample SQL queries in the query interface:</p>
+    
+    <div class="sql-demo">
+        <div class="sql-example">
+            <h4>Create a sample table</h4>
+            <pre><code>CREATE TABLE IF NOT EXISTS employees (
+    id INTEGER PRIMARY KEY,
+    name STRING NOT NULL,
+    department STRING,
+    salary FLOAT,
+    hire_date DATETIME
+);</code></pre>
+        </div>
+        
+        <div class="sql-example">
+            <h4>Insert sample data</h4>
+            <pre><code>INSERT INTO employees VALUES 
+    (1, 'John Doe', 'Engineering', 75000.00, '2022-01-15'),
+    (2, 'Jane Smith', 'Marketing', 65000.00, '2022-03-20'),
+    (3, 'Bob Johnson', 'Sales', 70000.00, '2021-11-05'),
+    (4, 'Alice Brown', 'Engineering', 80000.00, '2020-08-12');</code></pre>
+        </div>
+        
+        <div class="sql-example">
+            <h4>Query with JOIN</h4>
+            <pre><code>SELECT 
+    u.username,
+    p.title,
+    p.created_at
+FROM users u
+INNER JOIN posts p ON u.id = p.user_id
+WHERE u.active = true
+ORDER BY p.created_at DESC;</code></pre>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+async function testApi(method, url, data = null) {
+    const resultDiv = document.getElementById('api-result');
+    resultDiv.innerHTML = '<div class="loading">Testing API...</div>';
+    
+    try {
+        const options = {
+            method: method,
+            headers: {
+                'Content-Type': 'application/json'
+            }
+        };
+        
+        if (data) {
+            options.body = JSON.stringify(data);
+        }
+        
+        const response = await fetch(url, options);
+        const result = await response.json();
+        
+        let html = '<div class="api-result-card">';
+        html += `<div class="api-method">${method} ${url}</div>`;
+        html += `<div class="api-status">Status: ${response.status}</div>`;
+        html += '<pre class="api-response">' + JSON.stringify(result, null, 2) + '</pre>';
+        html += '</div>';
+        
+        resultDiv.innerHTML = html;
+    } catch (error) {
+        resultDiv.innerHTML = `
+            <div class="api-result-card error">
+                <div class="api-method">${method} ${url}</div>
+                <div class="api-error">Error: ${error.message}</div>
+            </div>
+        `;
+    }
+}
+</script>
+{% endblock %}

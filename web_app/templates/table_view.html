@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+
+{% block title %}{{ table_name }} - Simple RDBMS{% endblock %}
+
+{% block content %}
+<div class="table-header">
+    <h1>{{ table_name }}</h1>
+    <div class="table-info">
+        <span class="info-item"><i class="fas fa-columns"></i> {{ table_info.columns|length }} columns</span>
+        <span class="info-item"><i class="fas fa-list-ol"></i> {{ table_info.row_count }} rows</span>
+        {% if table_info.primary_key %}
+        <span class="info-item"><i class="fas fa-key"></i> Primary Key: {{ table_info.primary_key|join(', ') }}</span>
+        {% endif %}
+    </div>
+</div>
+
+<div class="table-schema">
+    <h3>Schema</h3>
+    <table class="schema-table">
+        <thead>
+            <tr>
+                <th>Column</th>
+                <th>Type</th>
+                <th>Nullable</th>
+                <th>Default</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for col in table_info.columns %}
+            <tr>
+                <td><strong>{{ col.name }}</strong></td>
+                <td><code>{{ col.type }}</code></td>
+                <td>{% if col.nullable %}Yes{% else %}<strong>No</strong>{% endif %}</td>
+                <td>{% if col.default %}<code>{{ col.default }}</code>{% else %}-{% endif %}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div class="table-data">
+    <h3>Data (First 100 rows)</h3>
+    {% if rows %}
+        <div class="table-container">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        {% for col in columns %}
+                        <th>{{ col }}</th>
+                        {% endfor %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in rows %}
+                    <tr>
+                        {% for col in columns %}
+                        <td>
+                            {% if row[col] is none %}
+                                <span class="null-value">NULL</span>
+                            {% else %}
+                                {{ row[col] }}
+                            {% endif %}
+                        </td>
+                        {% endfor %}
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <p class="row-count">Showing {{ rows|length }} of {{ table_info.row_count }} rows</p>
+    {% else %}
+        <div class="empty-state">
+            <i class="fas fa-inbox fa-2x"></i>
+            <p>No data in this table</p>
+        </div>
+    {% endif %}
+</div>
+
+<div class="table-actions">
+    <a href="/query" class="btn">
+        <i class="fas fa-terminal"></i> Query This Table
+    </a>
+    <a href="/tables" class="btn btn-outline">
+        <i class="fas fa-arrow-left"></i> Back to Tables
+    </a>
+</div>
+
+<div class="sql-examples">
+    <h3>Sample Queries</h3>
+    <div class="code-block">
+        <pre><code>-- Select all data
+SELECT * FROM {{ table_name }};
+
+-- Select with WHERE clause
+SELECT * FROM {{ table_name }} WHERE ...;
+
+-- Count rows  
+SELECT COUNT(*) FROM {{ table_name }};
+
+-- Insert new row
+INSERT INTO {{ table_name }} VALUES (...);</code></pre>
+    </div>
+</div>
+{% endblock %}

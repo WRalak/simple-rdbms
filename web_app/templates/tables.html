@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block title %}Tables - Simple RDBMS{% endblock %}
+
+{% block content %}
+<h1>Database Tables</h1>
+
+{% if tables %}
+    <div class="tables-grid">
+        {% for table_name, info in tables.items() %}
+        <div class="table-card">
+            <div class="table-header">
+                <h3>{{ table_name }}</h3>
+                <span class="badge">{{ info.row_count }} rows</span>
+            </div>
+            
+            <div class="table-columns">
+                <h4>Columns:</h4>
+                <ul>
+                    {% for col in info.columns %}
+                    <li>
+                        <strong>{{ col.name }}</strong>
+                        <span class="type">{{ col.type }}</span>
+                        {% if not col.nullable %}<span class="constraint">NOT NULL</span>{% endif %}
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+            
+            <div class="table-actions">
+                <a href="/table/{{ table_name }}" class="btn btn-small">
+                    <i class="fas fa-eye"></i> View Data
+                </a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="empty-state">
+        <i class="fas fa-database fa-3x"></i>
+        <h3>No tables found</h3>
+        <p>Create your first table using the SQL query interface</p>
+        <a href="/query" class="btn">Go to SQL Query</a>
+    </div>
+{% endif %}
+
+<div class="sql-examples">
+    <h3>Create Sample Tables</h3>
+    <div class="code-block">
+        <pre><code>-- Create users table
+CREATE TABLE users (
+    id INTEGER PRIMARY KEY,
+    username STRING NOT NULL UNIQUE,
+    email STRING NOT NULL UNIQUE,
+    age INTEGER,
+    active BOOLEAN DEFAULT true,
+    created_at DATETIME
+);
+
+-- Create posts table  
+CREATE TABLE posts (
+    id INTEGER PRIMARY KEY,
+    user_id INTEGER NOT NULL,
+    title STRING NOT NULL,
+    content TEXT,
+    created_at DATETIME,
+    views INTEGER DEFAULT 0
+);</code></pre>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,14 @@
+{
+  "tables": {
+    "users": {
+      "schema_file": "web_data\\users\\schema.json",
+      "data_file": "web_data\\users\\data.bin",
+      "index_dir": "web_data\\users\\indexes"
+    },
+    "posts": {
+      "schema_file": "web_data\\posts\\schema.json",
+      "data_file": "web_data\\posts\\data.bin",
+      "index_dir": "web_data\\posts\\indexes"
+    }
+  }
+}

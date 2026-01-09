@@ -1,0 +1,43 @@
+{
+  "name": "posts",
+  "columns": [
+    {
+      "name": "id",
+      "type": "INTEGER",
+      "nullable": true,
+      "default": null
+    },
+    {
+      "name": "user_id",
+      "type": "INTEGER",
+      "nullable": false,
+      "default": null
+    },
+    {
+      "name": "title",
+      "type": "STRING",
+      "nullable": false,
+      "default": null
+    },
+    {
+      "name": "content",
+      "type": "TEXT",
+      "nullable": true,
+      "default": null
+    },
+    {
+      "name": "created_at",
+      "type": "DATETIME",
+      "nullable": true,
+      "default": null
+    },
+    {
+      "name": "views",
+      "type": "INTEGER",
+      "nullable": true,
+      "default": 0
+    }
+  ],
+  "primary_key": [],
+  "row_count": 0
+}

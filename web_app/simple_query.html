@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SQL Query - Simple RDBMS</title>
+    <link rel="stylesheet" href="static/style.css">
+</head>
+<body>
+    <div class="container">
+        <div class="navbar">
+            <h1>Simple RDBMS</h1>
+            <div class="nav-links">
+                <a href="/">Home</a>
+                <a href="/tables">Tables</a>
+                <a href="/query">SQL Query</a>
+            </div>
+        </div>
+        
+        <h2>SQL Query Interface</h2>
+        
+        <form id="sql-form">
+            <div class="form-group">
+                <label for="sql-input">Enter SQL Statement:</label>
+                <textarea id="sql-input" name="sql" placeholder="Example: SELECT * FROM users;"></textarea>
+            </div>
+            <button type="submit" class="btn">Execute</button>
+            <button type="button" class="btn" onclick="clearQuery()">Clear</button>
+        </form>
+        
+        <div class="result-container" id="result-container">
+            <!-- Results will appear here -->
+        </div>
+        
+        <div class="code-block">
+            <h3>Examples:</h3>
+            <pre><code>-- Create table
+CREATE TABLE products (
+    id INTEGER PRIMARY KEY,
+    name STRING NOT NULL,
+    price FLOAT
+);
+
+-- Insert data  
+INSERT INTO products VALUES (1, 'Laptop', 999.99);
+
+-- Select with WHERE
+SELECT * FROM products WHERE price > 500;
+
+-- Update
+UPDATE products SET price = 899.99 WHERE id = 1;
+
+-- Delete
+DELETE FROM products WHERE id = 1;</code></pre>
+        </div>
+    </div>
+    
+    <script>
+    document.getElementById('sql-form').addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        const sqlInput = document.getElementById('sql-input').value.trim();
+        if (!sqlInput) {
+            alert('Please enter a SQL statement');
+            return;
+        }
+        
+        const resultContainer = document.getElementById('result-container');
+        resultContainer.innerHTML = '<div class="loading">Executing query...</div>';
+        
+        fetch('/query', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+            },
+            body: new URLSearchParams({
+                'sql': sqlInput
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                if (data.result && Array.isArray(data.result)) {
+                    // Display as table
+                    if (data.result.length === 0) {
+                        resultContainer.innerHTML = '<div class="success">Empty result set</div>';
+                        return;
+                    }
+                    
+                    let html = '<div class="success">Query executed successfully</div>';
+                    html += '<div class="table-container"><table>';
+                    
+                    // Header
+                    html += '<thead><tr>';
+                    for (const key in data.result[0]) {
+                        html += `<th>${key}</th>`;
+                    }
+                    html += '</tr></thead>';
+                    
+                    // Rows
+                    html += '<tbody>';
+                    data.result.forEach(row => {
+                        html += '<tr>';
+                        for (const key in row) {
+                            html += `<td>${row[key] !== null ? row[key] : 'NULL'}</td>`;
+                        }
+                        html += '</tr>';
+                    });
+                    html += '</tbody></table></div>';
+                    
+                    resultContainer.innerHTML = html;
+                } else {
+                    // Command result
+                    resultContainer.innerHTML = `<div class="success">${data.result}</div>`;
+                }
+            } else {
+                resultContainer.innerHTML = `<div class="error">Error: ${data.error}</div>`;
+            }
+        })
+        .catch(error => {
+            resultContainer.innerHTML = `<div class="error">Network error: ${error}</div>`;
+        });
+    });
+    
+    function clearQuery() {
+        document.getElementById('sql-input').value = '';
+        document.getElementById('result-container').innerHTML = '';
+    }
+    </script>
+</body>
+</html>

@@ -1,0 +1,43 @@
+{
+  "name": "users",
+  "columns": [
+    {
+      "name": "id",
+      "type": "INTEGER",
+      "nullable": true,
+      "default": null
+    },
+    {
+      "name": "username",
+      "type": "STRING",
+      "nullable": false,
+      "default": null
+    },
+    {
+      "name": "email",
+      "type": "STRING",
+      "nullable": false,
+      "default": null
+    },
+    {
+      "name": "age",
+      "type": "INTEGER",
+      "nullable": true,
+      "default": null
+    },
+    {
+      "name": "active",
+      "type": "BOOLEAN",
+      "nullable": true,
+      "default": true
+    },
+    {
+      "name": "created_at",
+      "type": "DATETIME",
+      "nullable": true,
+      "default": null
+    }
+  ],
+  "primary_key": [],
+  "row_count": 0
+}

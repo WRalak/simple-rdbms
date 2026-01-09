@@ -1,0 +1,60 @@
+<!-- templates/index.html -->
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Simple RDBMS</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 40px; }
+        .container { max-width: 800px; margin: 0 auto; }
+        .header { background: #4CAF50; color: white; padding: 20px; border-radius: 5px; }
+        .nav { margin: 20px 0; }
+        .nav a { margin-right: 15px; text-decoration: none; color: #0066cc; }
+        .card { background: #f5f5f5; padding: 20px; margin: 20px 0; border-radius: 5px; }
+        table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+        th { background-color: #f2f2f2; }
+        .btn { padding: 10px 20px; background: #4CAF50; color: white; border: none; border-radius: 4px; cursor: pointer; }
+        textarea { width: 100%; height: 100px; padding: 10px; font-family: monospace; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Simple RDBMS Web Interface</h1>
+            <p>A simple relational database management system</p>
+        </div>
+        
+        <div class="nav">
+            <a href="/">Home</a>
+            <a href="/query">SQL Query</a>
+            {% for table in tables %}
+                <a href="/tables/{{ table }}">{{ table }}</a>
+            {% endfor %}
+        </div>
+        
+        <div class="card">
+            <h2>Database Tables</h2>
+            {% if tables %}
+                <ul>
+                {% for table in tables %}
+                    <li><a href="/tables/{{ table }}">{{ table }}</a></li>
+                {% endfor %}
+                </ul>
+            {% else %}
+                <p>No tables in database.</p>
+            {% endif %}
+        </div>
+        
+        <div class="card">
+            <h2>Quick Actions</h2>
+            <p><a href="/query" class="btn">Run SQL Query</a></p>
+            <p>Try these examples:</p>
+            <pre>
+CREATE TABLE employees (id INTEGER PRIMARY KEY, name STRING, salary FLOAT)
+INSERT INTO employees (name, salary) VALUES ('John Doe', 50000)
+SELECT * FROM employees
+            </pre>
+        </div>
+    </div>
+</body>
+</html>

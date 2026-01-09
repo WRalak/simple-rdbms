@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block title %}Home - Simple RDBMS{% endblock %}
+
+{% block content %}
+<div class="hero">
+    <h1>Simple RDBMS Web Interface</h1>
+    <p>A lightweight relational database management system with SQL support</p>
+</div>
+
+<div class="features">
+    <div class="feature-card">
+        <i class="fas fa-table"></i>
+        <h3>Table Management</h3>
+        <p>Create, view, and manage database tables with a simple interface</p>
+        <a href="/tables" class="btn">View Tables</a>
+    </div>
+    
+    <div class="feature-card">
+        <i class="fas fa-terminal"></i>
+        <h3>SQL Query Interface</h3>
+        <p>Execute SQL queries directly in your browser with instant results</p>
+        <a href="/query" class="btn">Try SQL</a>
+    </div>
+    
+    <div class="feature-card">
+        <i class="fas fa-code"></i>
+        <h3>REST API</h3>
+        <p>Access your data through a RESTful API for integration with other applications</p>
+        <a href="/demo" class="btn">View API Demo</a>
+    </div>
+</div>
+
+<div class="quick-start">
+    <h2>Quick Start</h2>
+    <div class="code-block">
+        <h4>Create a table:</h4>
+        <pre><code>CREATE TABLE users (
+    id INTEGER PRIMARY KEY,
+    name STRING NOT NULL,
+    email STRING UNIQUE,
+    age INTEGER,
+    active BOOLEAN DEFAULT true
+);</code></pre>
+    </div>
+    
+    <div class="code-block">
+        <h4>Insert data:</h4>
+        <pre><code>INSERT INTO users VALUES 
+    (1, 'Alice', 'alice@example.com', 30, true),
+    (2, 'Bob', 'bob@example.com', 25, true);</code></pre>
+    </div>
+    
+    <div class="code-block">
+        <h4>Query data:</h4>
+        <pre><code>SELECT * FROM users WHERE age > 25;</code></pre>
+    </div>
+</div>
+{% endblock %}
